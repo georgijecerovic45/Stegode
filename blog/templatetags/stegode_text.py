@@ -78,10 +78,16 @@ def render_stegode_text(value):
 
         lang = escape(match.group(1).strip() or "code")
         code = escape(match.group(2).strip("\n"))
+        # The copy button is handled by static/js/code-copy.js. It copies the text of the
+        # <code> element next to it, so nothing extra is stored in the HTML.
         parts.append(
-            '<div class="my-3 rounded-md overflow-hidden border border-white/10 bg-[#0b0d12]">'
-            '<div class="px-3 py-1 text-[10px] uppercase tracking-wider text-slate-400 border-b border-white/10 font-mono">'
-            f"{lang}</div>"
+            '<div class="code-block my-3 rounded-md overflow-hidden border border-white/10 bg-[#0b0d12]">'
+            '<div class="pl-3 pr-1.5 py-1 flex items-center justify-between gap-2 '
+            'text-[10px] uppercase tracking-wider text-slate-400 border-b border-white/10 font-mono">'
+            f"<span>{lang}</span>"
+            '<button type="button" class="code-copy shrink-0 rounded px-2 py-0.5 normal-case tracking-normal '
+            'text-orange-200 hover:bg-white/10 transition" aria-label="Copy code">Copy</button>'
+            "</div>"
             f'<pre class="p-3 overflow-x-auto text-xs sm:text-sm font-mono text-slate-100 leading-relaxed"><code>{code}</code></pre>'
             "</div>"
         )
