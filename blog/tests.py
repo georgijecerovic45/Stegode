@@ -49,6 +49,30 @@ class BlogFormattingAndMentionTests(TestCase):
         self.assertIn('<pre ', html)
         self.assertIn('python', html)
 
+    def test_code_blocks_get_a_copy_button(self):
+        """Each fenced code block has one Copy button, and the code is not stored twice."""
+        html = str(render_stegode_text('Before\n```bash\necho "hi" <ok>\n```\nAfter'))
+
+        self.assertEqual(html.count('class="code-copy'), 1)
+        self.assertIn('aria-label="Copy code"', html)
+        self.assertIn('<span>bash</span>', html)
+        self.assertIn('class="code-block', html)
+        self.assertIn('<code>echo &quot;hi&quot; &lt;ok&gt;</code>', html)
+        self.assertNotIn('data-copy', html)
+
+    def test_inline_code_gets_no_copy_button(self):
+        """Only fenced blocks get a button; `inline` code stays plain."""
+        html = str(render_stegode_text('Run `npm test` first'))
+
+        self.assertNotIn('code-copy', html)
+
+    def test_post_page_loads_the_copy_script(self):
+        """The post page includes the small script that makes the buttons work."""
+        response = self.client.get(reverse('blog:post_detail', kwargs={'slug': self.post.slug}))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'js/code-copy.js')
+
     def test_comment_mention_creates_notification(self):
         """Mentioning @teammate in a comment sends them a notification."""
         self.client.force_login(self.author)
